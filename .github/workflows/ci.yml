@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ruff
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (correctness rules only -- see pyproject.toml)
+        run: ruff check .
+
+      - name: Syntax-check every module (catches import-time errors ruff can't)
+        run: python -m compileall -q app.py config.py core scripts windows_service.py generate_sample_data.py

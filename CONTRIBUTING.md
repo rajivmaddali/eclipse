@@ -123,10 +123,18 @@ Add a Direct connection in the UI pointing at this `app` database to try a full 
 3. **No test suite exists yet** — verify manually: run a scan, preview, and (against sample
    data, never real PHI) an actual apply, plus check the browser console for JS errors after
    any UI change.
-4. **Commit messages**: focus on *why*, not *what* — the diff already shows what changed.
-5. **Open a PR against `main`**, tag someone for review. Small internal team — no CLA, no
-   required status checks yet (see the CI item in `ENTERPRISE_DEPLOYMENT_GUIDE.md` §5 if you
-   want to add one).
+4. **Run `ruff` before pushing** (also runs in CI on every push/PR, see
+   `.github/workflows/ci.yml`):
+   ```bash
+   pip install -r requirements-dev.txt
+   ruff check .
+   ```
+   Scoped to correctness rules only (unused imports, undefined names, duplicate dict keys,
+   syntax errors) — not a style debate, just catches real bugs before they ship. See
+   `pyproject.toml` for the exact rule selection.
+5. **Commit messages**: focus on *why*, not *what* — the diff already shows what changed.
+6. **Open a PR against `main`**, tag someone for review. Small internal team — no CLA, but CI
+   (the `ruff` check above) does run automatically on every PR.
 
 ---
 

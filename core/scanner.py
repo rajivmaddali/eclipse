@@ -44,7 +44,6 @@ NAME_KEYWORDS = {
     "insurance": "INSURANCE_ID",
     "policy_number": "INSURANCE_ID",
     "health_plan": "INSURANCE_ID",
-    "member_id": "INSURANCE_ID",
     "account_number": "ACCOUNT_NUMBER",
     "bank_account": "ACCOUNT_NUMBER",
     "routing_number": "ACCOUNT_NUMBER",

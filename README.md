@@ -1,31 +1,49 @@
 # Eclipse
 
+![CI](https://github.com/rajivmaddali/eclipse/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![Engines](https://img.shields.io/badge/engines-MySQL%20%7C%20Oracle%20%7C%20MongoDB-informational)
+![Status](https://img.shields.io/badge/status-internal%20tool-lightgrey)
+
 Delphix-style PHI/PII discovery and masking tool: point it at a database, it scans every
 table/column (or collection, for MongoDB) for sensitive data, shows what it found with a
 confidence score, and masks selected columns with synthetic replacements that stay
 consistent everywhere the same value recurs.
 
+<p align="center">
+  <img src="docs/screenshots/findings.png" alt="Eclipse scan findings — flagged PHI columns with category, confidence, sample values, and masking strategy" width="850">
+</p>
+
 **Internal tool** — built for one org's own databases, not a multi-tenant product. Handles
 PHI; treat every environment running it accordingly (see [Security notes](#security-notes)).
 
-| | |
-|---|---|
-| **Engines supported** | MySQL · Oracle · MongoDB |
-| **Deployment** | Windows Service (built) · Linux via systemd or Podman (see docs) |
-| **Auth today** | Single shared username/password — see [Roadmap](#roadmap--docs) for what's planned |
+## Contents
+
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [How it works](#how-it-works)
+- [Masking strategies](#masking-strategies)
+- [Scope / what's not here](#scope--whats-not-here)
+- [Security notes](#security-notes)
+- [Roadmap / docs](#roadmap--docs)
+- [Contributing](#contributing)
 
 ---
 
 ## Quick start
 
 ```bash
-git clone <this-repo>
-cd phi_guard
+git clone https://github.com/rajivmaddali/eclipse.git
+cd eclipse
 python3 -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python app.py
 ```
+
+<p align="center">
+  <img src="docs/screenshots/login.png" alt="Eclipse login screen" width="500">
+</p>
 
 Open `http://localhost:5050`, sign in (see [Configuration](#configuration) for the
 username/password env vars), click **+ Add Connection**, point it at a MySQL/Oracle/MongoDB
@@ -50,12 +68,16 @@ layout, how each piece fits together, and how to make a change.
 
 Two independent choices per connection, set from the **+ Add Connection** modal:
 
+<p align="center">
+  <img src="docs/screenshots/add-connection-oracle.png" alt="Add Connection modal showing the Oracle engine picker with Service Name / SID toggle" width="500">
+</p>
+
 - **Credential source**: **Vault** (only `{name, vault_path}` stored; host/user/password
   resolved from HashiCorp Vault fresh on every use — use this for anything beyond local dev)
   or **Direct** (host/port/user/password stored in `connections.json`, plaintext — local
   dev/testing only, **never commit this file**, it's already in `.gitignore`).
-- **Database engine**: MySQL, Oracle (Service Name or SID), or MongoDB (optional separate
-  Auth Source).
+- **Database engine**: MySQL, Oracle (Service Name or SID, per the toggle above), or MongoDB
+  (optional separate Auth Source).
 
 ---
 
@@ -67,13 +89,14 @@ Two independent choices per connection, set from the **+ Add Connection** modal:
    phone/zip/ICD-10/MAC/VIN/IPv4/credit-card shape). ~25 categories covered, plus
    org-defined custom categories. Tables/collections without a usable single-column primary
    key (MongoDB always has `_id`, so this only applies to MySQL/Oracle) are flagged
-   `maskable: false`.
+   `maskable: false` — see `actor_movie.actor_ssn` in the screenshot above.
 2. **Preview** — dry run, original vs. masked value for a few rows. No writes.
 3. **Apply** — masks selected columns for real, requires typing `CONFIRM`. Streams rows in
    keyset-paginated batches (`mask.batch_size`), one connection for the whole run, committed
    per batch — large tables don't load into memory at once, and partial progress survives an
    interruption. Can also run **incrementally** (only rows changed since the last run, by PK
-   or timestamp checkpoint) and on a **schedule** (in-process, APScheduler).
+   or timestamp checkpoint — persisted in `incremental_state.json`, survives a restart) and on
+   a **schedule** (in-process, APScheduler).
 
 **Masking is deterministic**: the same `(category, original_value)` always produces the same
 masked output (seeded from `sha256(category:value)`), so a value duplicated across tables
@@ -87,15 +110,24 @@ fail the write.
 
 ## Scope / what's not here
 
+<details>
+<summary>Expand — known limitations, read before relying on this for compliance</summary>
+
 - Free-text/unstructured PHI (e.g. an SSN embedded in a `notes` sentence) isn't detected —
   this is a column-level scanner, not NLP entity extraction.
 - JSON columns are opaque text; nested PHI inside JSON fields isn't detected.
 - BLOB/photo columns aren't scanned or maskable.
-- No saved scan history — each scan is in-memory, lost on restart.
+- No saved scan history — each scan is in-memory, lost on restart (incremental/masking
+  checkpoints *do* persist — see "How it works" above).
 - Applying masks is irreversible unless you've taken a backup first. **Always snapshot the
   target database before Apply.**
 
+</details>
+
 ## Security notes
+
+<details>
+<summary>Expand</summary>
 
 - `connections.json` (Direct-type credentials), `logs/`, and other runtime state files are
   gitignored — never commit them. See `.gitignore`.
@@ -103,6 +135,8 @@ fail the write.
   accounts + RBAC are designed but not yet built (see Roadmap below).
 - No TLS is set up by the app itself — put a reverse proxy (nginx/IIS) with TLS in front
   before pointing real users at anything beyond `localhost`.
+
+</details>
 
 ## Roadmap / docs
 
@@ -120,4 +154,6 @@ Deeper design and deployment docs, in rough reading order for someone picking th
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Every push/PR to `main` runs `ruff` (correctness rules
+only — unused imports, undefined names, duplicate keys, syntax errors) via
+[GitHub Actions](.github/workflows/ci.yml).

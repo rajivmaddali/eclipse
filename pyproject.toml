@@ -1,0 +1,9 @@
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+# Correctness-only for now: pyflakes (unused imports, undefined names, duplicate
+# dict keys, etc.) and syntax errors. No style/formatting rules -- this is a lint
+# gate meant to catch real bugs before a real test suite exists, not a style debate.
+select = ["F", "E9"]
