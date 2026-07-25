@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eclipse</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("eclipse_theme");
+      var hour = new Date().getHours();
+      var theme = saved || (hour >= 6 && hour < 18 ? "light" : "dark");
+      if (theme === "light") document.documentElement.dataset.theme = "light";
+    })();
+  </script>
+</head>
+<body>
+  <div class="stars stars-far"></div>
+  <div class="stars stars-near"></div>
+  <div class="glow-beam"></div>
+
+  <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle color theme">
+    <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
+    <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9Z"/></svg>
+  </button>
+
+  <div class="login-wrap">
+    <div class="login-brand">
+      <span class="login-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.2,1) scale(0.58)"><path d="M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9Z" fill="currentColor"/></g></svg></span>
+      <span class="login-wordmark">ECLIPSE</span>
+    </div>
+    <p class="login-org">SAG-AFTRA Health | SAG-Producers Pension</p>
+
+    <h1 class="login-headline">Discover . Mask . Comply</h1>
+
+    <form method="POST" class="login-form">
+      {% if error %}<div class="login-error">{{ error }}</div>{% endif %}
+      <label>
+        Username
+        <input type="text" name="username" autocomplete="username" required autofocus>
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit">Sign in</button>
+    </form>
+
+    <p class="login-footnote">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5 7V4.8a3 3 0 0 1 6 0V7" stroke="currentColor" stroke-width="1.2"/></svg>
+      Internal Tool &middot; Sign-ins and Mask Runs Are Logged
+    </p>
+  </div>
+
+  <script>
+    document.getElementById("theme-toggle").addEventListener("click", function () {
+      var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      if (next === "light") document.documentElement.dataset.theme = "light";
+      else delete document.documentElement.dataset.theme;
+      localStorage.setItem("eclipse_theme", next);
+    });
+  </script>
+</body>
+</html>

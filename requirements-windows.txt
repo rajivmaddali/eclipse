@@ -1,0 +1,6 @@
+# Windows-service-only dependencies -- not needed for local dev on Mac/Linux, so kept
+# separate from requirements.txt rather than gated with an environment marker (pip
+# download's cross-platform wheel fetch in build_offline_bundle.sh doesn't reliably
+# evaluate markers for a target platform that isn't the host it's running on).
+pywin32==306
+waitress==3.0.0

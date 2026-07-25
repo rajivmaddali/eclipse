@@ -1,0 +1,30 @@
+# Local runtime state -- never share another environment's saved connections/credentials
+# (config.yaml is NOT here -- it holds only scan/mask tunables, no secrets, and ships as
+# the default config template)
+connections.json
+users.json
+schedules.json
+incremental_state.json
+custom_categories.json
+
+# Secrets -- never commit real values
+.env
+*.env
+!.env.example
+
+# Logs
+logs/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build output
+dist/
+
+# OS/editor cruft
+.DS_Store
+.vscode/
+.idea/

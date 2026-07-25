@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eclipse</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("eclipse_theme");
+      var hour = new Date().getHours();
+      var theme = saved || (hour >= 6 && hour < 18 ? "light" : "dark");
+      if (theme === "light") document.documentElement.dataset.theme = "light";
+    })();
+  </script>
+</head>
+<body>
+  <div class="org-ribbon">
+    <span class="org-name">SAG-AFTRA Health | SAG-Producers Pension</span>
+    <div class="ribbon-account">
+      <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle color theme">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9Z"/></svg>
+      </button>
+      {% if username %}
+      <span class="ribbon-username">{{ username }}</span>
+      <form method="POST" action="/logout">
+        <button type="submit" class="ribbon-logout-btn">Sign out</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <button id="sidebar-reveal" class="sidebar-reveal hidden" aria-label="Show sidebar">
+    <svg class="icon" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5" stroke="currentColor" stroke-width="1.6"/><line x1="7.5" y1="3.5" x2="7.5" y2="16.5" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="logo-mark"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(1.2,1) scale(0.58)"><path d="M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9Z" fill="currentColor"/></g></svg></span>
+        <span class="brand-name">Eclipse</span>
+        <button id="sidebar-pin-btn" class="sidebar-pin-btn" title="Unpin sidebar" aria-label="Unpin sidebar">
+          <svg class="icon" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5" stroke="currentColor" stroke-width="1.6"/><line x1="7.5" y1="3.5" x2="7.5" y2="16.5" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+
+      <div class="conn-pill" id="conn-pill">
+        <span class="dot" id="conn-dot"></span>
+        <span id="conn-text">checking connection…</span>
+      </div>
+
+      <div class="sidebar-section-label">Connections</div>
+      <div id="connection-list" class="connection-list"></div>
+
+      <button id="add-connection-btn" class="sidebar-add-btn">
+        <svg class="icon" viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Add Connection
+      </button>
+
+      <div class="sidebar-section-label sidebar-section-label-spaced">Automation</div>
+      <button id="open-schedules-btn" class="sidebar-add-btn">
+        <svg class="icon" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M10 6v4l2.6 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Schedules
+      </button>
+    </aside>
+
+    <div class="main-area">
+      <main class="container">
+        <div class="page-head">
+          <div>
+            <h1 id="db-title">No connection selected</h1>
+            <p class="subtitle" id="db-subtitle">Add a connection to get started.</p>
+          </div>
+          <div class="page-head-actions">
+            <button id="add-column-btn" class="btn btn-ghost-light" disabled>
+              <svg class="icon" viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Pick a column
+            </button>
+            <button id="scan-btn" class="btn btn-primary" disabled>
+              <svg class="icon icon-spin" id="scan-icon" viewBox="0 0 20 20" fill="none">
+                <path d="M10 3.5a6.5 6.5 0 1 0 6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M10 1.5 12.5 3.5 10 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Scan for PHI
+            </button>
+          </div>
+        </div>
+
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 48 48" fill="none" width="40" height="40">
+              <circle cx="21" cy="21" r="13" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M30.5 30.5 40 40" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p>No scan yet.</p>
+          <p class="empty-sub">Click <strong>Scan for PHI</strong> to walk the schema and flag sensitive columns.</p>
+        </div>
+
+        <div id="scan-status" class="status-line hidden"></div>
+
+        <section id="results" class="card hidden">
+          <div class="card-head">
+            <h2>Findings</h2>
+            <span id="findings-count" class="badge-count"></span>
+          </div>
+
+          <div class="table-scroll">
+            <table id="findings-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="select-all"></th>
+                  <th>Column</th>
+                  <th>Category</th>
+                  <th>Confidence</th>
+                  <th>Sample</th>
+                  <th>Strategy</th>
+                  <th class="col-chevron"></th>
+                </tr>
+              </thead>
+              <tbody id="findings-body"></tbody>
+            </table>
+          </div>
+
+          <div class="apply-bar">
+            <span id="selected-count">0 selected</span>
+            <button id="apply-btn" class="btn btn-danger" disabled>Apply Masking to Selected</button>
+          </div>
+          <div id="apply-status" class="status-line hidden"></div>
+
+          <div id="job-progress" class="job-progress hidden">
+            <div class="job-progress-head">
+              <span id="job-progress-label">Applying…</span>
+              <span id="job-progress-pct">0%</span>
+            </div>
+            <div class="progress-track"><div id="job-progress-fill" class="progress-fill"></div></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="detail-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="detail-title"></h3>
+        <button id="close-detail" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-meta">
+          <span class="badge" id="detail-badge"></span>
+          <span class="conf-pill" id="detail-confidence"></span>
+          <span class="sample" id="detail-type"></span>
+        </div>
+
+        <div class="detail-samples">
+          <div class="detail-samples-label">Sample values</div>
+          <div id="detail-samples-list"></div>
+        </div>
+
+        <div id="detail-unmaskable" class="status-line error hidden"></div>
+
+        <div id="detail-controls" class="detail-controls">
+          <label class="detail-strategy-label">
+            Category
+            <select id="detail-category-select" class="strategy-select"></select>
+          </label>
+          <label class="detail-strategy-label">
+            Masking strategy
+            <select id="detail-strategy-select" class="strategy-select"></select>
+          </label>
+          <button id="detail-preview-btn" class="btn btn-ghost-light">Preview changes</button>
+        </div>
+
+        <div id="detail-preview-result" class="detail-preview-result hidden">
+          <div class="detail-preview-count" id="detail-preview-count"></div>
+          <table>
+            <thead><tr><th>PK</th><th>Original</th><th></th><th>Masked</th></tr></thead>
+            <tbody id="preview-body"></tbody>
+          </table>
+        </div>
+
+        <label class="detail-include" id="detail-include-row">
+          <input type="checkbox" id="detail-include-checkbox">
+          Include this column when I apply masking
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="add-connection-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="add-connection-title">Add Connection</h3>
+        <button id="close-add-connection" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="conn-form engine-picker-row">
+          <label>
+            Database engine
+            <select id="conn-engine-select">
+              <option value="mysql">MySQL</option>
+              <option value="oracle">Oracle</option>
+              <option value="mongodb">MongoDB</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="conn-type-toggle" role="tablist">
+          <button type="button" class="conn-type-btn active" data-type="vault">Vault</button>
+          <button type="button" class="conn-type-btn" data-type="direct">Direct</button>
+        </div>
+
+        <form id="add-connection-form" class="conn-form">
+          <input type="hidden" name="type" value="vault">
+          <input type="hidden" name="db_type" value="mysql">
+          <label>Name <input name="name" placeholder="e.g. HR Database" required></label>
+
+          <div id="vault-fields" class="conn-type-fields">
+            <label>
+              Vault Path
+              <input name="vault_path" placeholder="secret/eclipse/connections/hr_db">
+            </label>
+            <p class="conn-form-hint">
+              Credentials are read from HashiCorp Vault at this path (must contain host, port, user,
+              password, database) &mdash; nothing is stored locally.
+            </p>
+          </div>
+
+          <div id="direct-fields" class="conn-type-fields hidden">
+            <label>Host <input name="host" placeholder="localhost"></label>
+            <label>Port <input name="port" type="number" value="3306"></label>
+            <label>User <input name="user"></label>
+            <label id="direct-password-label">Password <input name="password" type="password"></label>
+            <label>
+              <span class="db-label-row">
+                <span id="database-field-label">Database</span>
+                <span id="oracle-dsn-toggle" class="mini-toggle hidden" role="radiogroup" aria-label="Oracle connect string type">
+                  <button type="button" class="mini-toggle-btn active" data-dsn-type="service_name">Service Name</button>
+                  <button type="button" class="mini-toggle-btn" data-dsn-type="sid">SID</button>
+                </span>
+              </span>
+              <input name="database">
+            </label>
+            <input type="hidden" name="oracle_dsn_type" value="service_name">
+
+            <div id="mongo-auth-source-field" class="conn-engine-field hidden">
+              <label>
+                Auth Source <span class="conn-form-optional">(optional)</span>
+                <input name="mongo_auth_source" placeholder="defaults to Database above">
+              </label>
+            </div>
+
+            <p class="conn-form-hint" id="engine-database-hint">
+              Stored locally in connections.json, plaintext &mdash; fine for local dev/testing.
+              Use Vault instead for a real deployment.
+            </p>
+          </div>
+
+          <div id="add-connection-error" class="status-line error hidden"></div>
+          <button type="submit" id="add-connection-submit" class="btn btn-primary">Test &amp; Save</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-dialog" class="modal-overlay hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3>Apply masking</h3>
+        <button id="close-confirm-dialog" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text">This will overwrite real data in the column(s) below. This cannot be undone.</p>
+        <ul id="confirm-dialog-list" class="confirm-list"></ul>
+
+        <label class="confirm-incremental-label">
+          <input type="checkbox" id="confirm-incremental-checkbox">
+          Incremental &mdash; only mask rows added or changed since the last run
+        </label>
+        <p class="conn-form-hint confirm-incremental-hint">
+          Uses each table's primary key by default (new rows only). To also catch rows updated in
+          place, <button type="button" id="open-incremental-settings" class="link-btn">configure a timestamp column per table</button>.
+        </p>
+
+        <label class="confirm-ack-label">
+          <input type="checkbox" id="confirm-dialog-ack">
+          I understand this overwrites real data and cannot be undone
+        </label>
+        <div class="confirm-actions">
+          <button id="confirm-dialog-cancel" class="btn btn-ghost-light">Cancel</button>
+          <button id="confirm-dialog-ok" class="btn btn-danger" disabled>Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="incremental-modal" class="modal-overlay hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3>Incremental tracking</h3>
+        <button id="close-incremental-modal" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>
+          Table
+          <select id="incremental-table-select"></select>
+        </label>
+
+        <div class="conn-type-toggle incremental-mode-toggle" role="tablist">
+          <button type="button" class="incremental-mode-btn active" data-mode="pk">Primary key</button>
+          <button type="button" class="incremental-mode-btn" data-mode="timestamp">Timestamp column</button>
+        </div>
+
+        <label id="incremental-timestamp-field" class="hidden">
+          Timestamp column
+          <select id="incremental-timestamp-select"></select>
+        </label>
+        <p class="conn-form-hint" id="incremental-timestamp-hint"></p>
+
+        <div id="incremental-status" class="status-line"></div>
+
+        <div id="incremental-error" class="status-line error hidden"></div>
+
+        <div class="confirm-actions">
+          <button type="button" id="incremental-reset-btn" class="btn btn-ghost-light">Reset checkpoint</button>
+          <button type="button" id="incremental-save-btn" class="btn btn-primary">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="schedules-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Schedules</h3>
+        <button id="close-schedules-modal" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="schedules-list" class="schedules-list"></div>
+
+        <form id="schedule-form" class="conn-form schedule-form">
+          <div class="schedule-form-title">New schedule</div>
+          <label>Name <input name="name" placeholder="e.g. Nightly HR refresh" required></label>
+          <label>
+            Connection
+            <select name="connection_id" id="schedule-connection-select" required></select>
+          </label>
+          <label>
+            Frequency
+            <select name="frequency" id="schedule-frequency-select">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="hourly">Hourly</option>
+            </select>
+          </label>
+          <label id="schedule-day-field">
+            Day
+            <select name="day_of_week">
+              <option value="mon">Monday</option>
+              <option value="tue">Tuesday</option>
+              <option value="wed">Wednesday</option>
+              <option value="thu">Thursday</option>
+              <option value="fri">Friday</option>
+              <option value="sat">Saturday</option>
+              <option value="sun">Sunday</option>
+            </select>
+          </label>
+          <label id="schedule-time-field">
+            Time (24h)
+            <input name="time" type="time" value="02:00">
+          </label>
+          <label id="schedule-minute-field" class="hidden">
+            Minute past the hour
+            <input name="minute_only" type="number" min="0" max="59" value="0">
+          </label>
+          <label class="confirm-ack-label">
+            <input type="checkbox" name="incremental">
+            Incremental (only new/changed rows)
+          </label>
+          <p class="conn-form-hint">
+            Scans the connection fresh each run and masks every maskable column found, using each
+            column's default strategy. Configure incremental tracking per table before relying on it.
+          </p>
+          <div id="schedule-form-error" class="status-line error hidden"></div>
+          <button type="submit" class="btn btn-primary">Add Schedule</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="add-column-modal" class="modal-overlay hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3>Pick a column</h3>
+        <button id="close-add-column" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="add-column-form" class="conn-form">
+          <label>
+            Table
+            <select id="pick-table-select" required></select>
+          </label>
+          <label>
+            Column
+            <select id="pick-column-select" required disabled></select>
+          </label>
+
+          <div id="pick-analysis" class="pick-analysis hidden">
+            <div class="pick-analysis-row">
+              <span class="pick-analysis-type" id="pick-analysis-type"></span>
+              <span id="pick-analysis-suggestion"></span>
+            </div>
+            <div id="pick-analysis-samples" class="pick-analysis-samples"></div>
+          </div>
+
+          <label>
+            Category
+            <select id="pick-category-select" required></select>
+          </label>
+
+          <div class="custom-category-row">
+            <input type="text" id="custom-category-input" placeholder="New category name (e.g. STAGE_NAME)">
+            <button type="button" id="add-custom-category-btn" class="btn btn-ghost-light">Add category</button>
+          </div>
+          <p class="conn-form-hint">
+            Custom categories only support the redact/hash masking strategies &mdash; there's no
+            realistic synthetic data Eclipse can generate for a category it doesn't recognize.
+          </p>
+
+          <div id="pick-column-error" class="status-line error hidden"></div>
+          <button type="submit" id="pick-column-submit" class="btn btn-primary" disabled>Add to findings</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# DB credentials are no longer stored here or anywhere on disk -- they live in
+# HashiCorp Vault. Set VAULT_ADDR and VAULT_TOKEN as environment variables before
+# starting the app (see README), then add connections from the UI using a Vault path.
+
+scan:
+  sample_size: 50          # rows sampled per column to detect PHI patterns
+  confidence_threshold: 0.5 # findings below this are hidden by default
+
+mask:
+  batch_size: 500          # rows per UPDATE batch when applying masks
